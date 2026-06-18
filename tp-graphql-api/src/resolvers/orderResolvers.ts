@@ -100,8 +100,8 @@ export const orderResolvers = {
     },
   },
 
-  OrderItem: {
-    product: (parent: { productId: string }, _: unknown, { prisma }: Context) =>
-      prisma.product.findUnique({ where: { id: parent.productId } }),
-  },
+OrderItem: {
+  product: (parent: { productId: string }, _: unknown, { loaders }: Context) =>
+    loaders.product.load(parent.productId),
+},
 }

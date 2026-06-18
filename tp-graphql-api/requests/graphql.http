@@ -224,7 +224,7 @@ Authorization: Bearer {{token}}
 X-REQUEST-TYPE: GraphQL
 
 mutation {
-  createOrder(items: [{ productId: "cmqjhue3p00028opkm61eubyk", quantity: 99999 }]) {
+  createOrder(items: [{ productId: "cmqjhqzb900018opkqrmmnnyc", quantity: 99999 }]) {
     id
   }
 }
