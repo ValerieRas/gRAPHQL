@@ -1,7 +1,7 @@
 ### Variables globales
 @baseUrl = http://localhost:4000
 # Collez votre token JWT ici après login
-@token = eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJ1c2VySWQiOiJjbXFqaG8xanAwMDAwOG9wa3dwbmNlamd2IiwiaWF0IjoxNzgxNzg2NTE1LCJleHAiOjE3ODIzOTEzMTV9.WdbkGrI8_79GQ3yImUjvgJuTOvoPahZxGJTWVSwBEc4
+@token = eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJ1c2VySWQiOiJjbXFqaG8xanAwMDAwOG9wa3dwbmNlamd2IiwiaWF0IjoxNzgxNzg5NDgzLCJleHAiOjE3ODIzOTQyODN9.Qncke_J_DHoG_kEGBqcoA9s-TUjh8q9EIFURsMi2k-0
 
 @idProduit = cmqjhqzb900018opkqrmmnnyc
 ### ── AUTH ─────────────────────────────────────────────
@@ -166,7 +166,7 @@ mutation CreateOrder($items: [OrderItemInput!]!) {
 
 {
   "items": [
-    { "productId": "cmqjhqzb900018opkqrmmnnyc", "quantity": 2 }
+    { "productId": "cmqjhqzb900018opkqrmmnnyc", "quantity": 5 }
   ]
 }
 
