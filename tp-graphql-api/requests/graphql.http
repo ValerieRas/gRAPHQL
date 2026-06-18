@@ -1,0 +1,230 @@
+### Variables globales
+@baseUrl = http://localhost:4000
+# Collez votre token JWT ici après login
+@token = eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJ1c2VySWQiOiJjbXFqaG8xanAwMDAwOG9wa3dwbmNlamd2IiwiaWF0IjoxNzgxNzg2NTE1LCJleHAiOjE3ODIzOTEzMTV9.WdbkGrI8_79GQ3yImUjvgJuTOvoPahZxGJTWVSwBEc4
+
+@idProduit = cmqjhqzb900018opkqrmmnnyc
+### ── AUTH ─────────────────────────────────────────────
+
+### Inscription
+POST {{baseUrl}}/
+Content-Type: application/json
+X-REQUEST-TYPE: GraphQL
+
+mutation Register($email: String!, $password: String!, $name: String) {
+  register(email: $email, password: $password, name: $name) {
+    token
+    user {
+      id
+      email
+      name
+    }
+  }
+}
+
+{
+  "email": "alice@example.com",
+  "password": "password123",
+  "name": "Alice"
+}
+
+###
+
+### Connexion — copiez le token retourné dans @token ci-dessus
+POST {{baseUrl}}/
+Content-Type: application/json
+X-REQUEST-TYPE: GraphQL
+
+mutation Login($email: String!, $password: String!) {
+  login(email: $email, password: $password) {
+    token
+    user {
+      id
+      email
+    }
+  }
+}
+
+{
+  "email": "alice@example.com",
+  "password": "password123"
+}
+
+###
+
+### Mon profil
+POST {{baseUrl}}/
+Content-Type: application/json
+Authorization: Bearer {{token}}
+X-REQUEST-TYPE: GraphQL
+
+query {
+  me {
+    id
+    email
+    name
+    createdAt
+  }
+}
+
+### ── PRODUITS ──────────────────────────────────────────
+
+### Lister les produits (public, sans token)
+POST {{baseUrl}}/
+Content-Type: application/json
+X-REQUEST-TYPE: GraphQL
+
+query {
+  products {
+    id
+    name
+    price
+    stock
+  }
+}
+
+###
+
+### Créer un produit (auth requise)
+POST {{baseUrl}}/
+Content-Type: application/json
+Authorization: Bearer {{token}}
+X-REQUEST-TYPE: GraphQL
+
+mutation CreateProduct($name: String!, $price: Float!, $stock: Int, $description: String) {
+  createProduct(name: $name, price: $price, stock: $stock, description: $description) {
+    id
+    name
+    price
+    stock
+  }
+}
+
+{
+  "name": "Casque audio BT",
+  "description": "Casque sans fil Bluetooth 5.0",
+  "price": 89.99,
+  "stock": 50
+}
+
+###
+
+### Créer un produit sans token → doit retourner une erreur UNAUTHENTICATED
+POST {{baseUrl}}/
+Content-Type: application/json
+X-REQUEST-TYPE: GraphQL
+
+mutation {
+  createProduct(name: "Test", price: 10) {
+    id
+  }
+}
+
+###
+
+### Modifier un produit (remplacez l'id dans les variables)
+POST {{baseUrl}}/
+Content-Type: application/json
+Authorization: Bearer {{token}}
+X-REQUEST-TYPE: GraphQL
+
+mutation UpdateProduct($id: ID!, $stock: Int) {
+  updateProduct(id: $id, stock: $stock) {
+    id
+    name
+    stock
+  }
+}
+
+{
+  "id": "cmqjhqzb900018opkqrmmnnyc",
+  "stock": 30
+}
+
+### ── COMMANDES ─────────────────────────────────────────
+
+### Créer une commande
+POST {{baseUrl}}/
+Content-Type: application/json
+Authorization: Bearer {{token}}
+X-REQUEST-TYPE: GraphQL
+
+mutation CreateOrder($items: [OrderItemInput!]!) {
+  createOrder(items: $items) {
+    id
+    status
+    total
+    items {
+      quantity
+      unitPrice
+      product {
+        name
+      }
+    }
+  }
+}
+
+{
+  "items": [
+    { "productId": "cmqjhqzb900018opkqrmmnnyc", "quantity": 2 }
+  ]
+}
+
+###
+
+### Mes commandes avec détails imbriqués
+POST {{baseUrl}}/
+Content-Type: application/json
+Authorization: Bearer {{token}}
+X-REQUEST-TYPE: GraphQL
+
+query {
+  myOrders {
+    id
+    status
+    createdAt
+    total
+    items {
+      quantity
+      unitPrice
+      product {
+        name
+        price
+      }
+    }
+  }
+}
+
+###
+
+### Changer le statut d'une commande
+POST {{baseUrl}}/
+Content-Type: application/json
+Authorization: Bearer {{token}}
+X-REQUEST-TYPE: GraphQL
+
+mutation UpdateStatus($id: ID!, $status: OrderStatus!) {
+  updateOrderStatus(id: $id, status: $status) {
+    id
+    status
+  }
+}
+
+{
+  "id": "cmqjhue3p00028opkm61eubyk",
+  "status": "CONFIRMED"
+}
+
+###
+
+### Stock insuffisant → doit retourner une erreur métier
+POST {{baseUrl}}/
+Content-Type: application/json
+Authorization: Bearer {{token}}
+X-REQUEST-TYPE: GraphQL
+
+mutation {
+  createOrder(items: [{ productId: "cmqjhue3p00028opkm61eubyk", quantity: 99999 }]) {
+    id
+  }
+}
