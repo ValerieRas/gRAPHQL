@@ -47,7 +47,7 @@ export const typeDefs = `#graphql
   }
 
   type Query {
-    products: [Product!]!
+    products(search: String, minPrice: Float, maxPrice: Float, limit: Int, offset: Int): ProductsResult!
     product(id: ID!): Product
     myOrders: [Order!]!
     order(id: ID!): Order
@@ -64,8 +64,14 @@ export const typeDefs = `#graphql
     updateOrderStatus(id: ID!, status: OrderStatus!): Order!
   }
 
+  type ProductsResult {
+  items: [Product!]!
+  total: Int!
+  }
+
   input OrderItemInput {
     productId: ID!
     quantity: Int!
   }
+
 `

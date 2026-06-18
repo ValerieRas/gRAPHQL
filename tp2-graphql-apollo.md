@@ -180,6 +180,7 @@ npx prisma generate
 
 > ❓ **Question** : À la différence du TP 1, ici l'auth se fait via un token JWT en header. Quels sont les avantages et inconvénients de chaque approche ?
 
+
 ---
 
 ## Étape 1 — Utilitaires
@@ -231,6 +232,7 @@ export const verifyToken = (token: string): { userId: string } | null => {
 ```
 
 > ❓ **Question** : Que contient un token JWT ? Est-il chiffré ou simplement encodé ? Quelles données ne doit-on **jamais** y stocker ?
+3 parties, encodé mais le dernier est chiffré. Les données sensibles, les mot de passe. 
 
 ---
 
@@ -315,9 +317,12 @@ export const typeDefs = `#graphql
 ```
 
 > ❓ **Question** : Expliquez la différence entre `String` et `String!`. Pourquoi `product(id: ID!)` retourne `Product` (nullable) et non `Product!` ?
+! informe que c'est obligatoire. 
+Pas sur qu'il y a un produit avec cet id
 
 > ❓ **Question** : Que représente le type `input` (`OrderItemInput`) ? Pourquoi ne peut-on pas réutiliser directement le type `OrderItem` en argument de mutation ?
-
+input reçoit la donnée
+Ne peut pas mettre de type dans une mutation
 ---
 
 ## Étape 3 — Contexte et types
@@ -356,6 +361,9 @@ export async function createContext({ req }: { req: any }): Promise<Context> {
 ```
 
 > ❓ **Question** : Le contexte est recréé à chaque requête GraphQL. Pourquoi est-ce important pour la sécurité ? Que se passerait-il si le contexte était partagé entre toutes les requêtes ?
+Contrôle le token à chaque requêtre 
+imutabilité le context de l'utilisateur A doit lui retourné lles données qui lui correspond
+Le contexte ne devrait pas être partagé et recréé à chaqque fois
 
 ---
 
@@ -661,6 +669,7 @@ export const resolvers = {
 ```
 
 > ❓ **Question** : Les resolvers `Order.user` et `Order.items` sont des **resolvers de relation**. Quand sont-ils appelés ? Si le client ne demande pas le champ `user` dans sa query, la requête SQL est-elle exécutée ?
+S'il n'est pas demandé la requête ne sera pas exécuté
 
 ---
 
@@ -941,10 +950,13 @@ mutation {
 
 > 💡 **Comment ça marche ?** Le header `X-REQUEST-TYPE: GraphQL` indique à REST Client de sérialiser automatiquement la requête au format attendu par Apollo : `{ "query": "...", "variables": {...} }`. La query s'écrit en clair avec indentation, et les variables dans le bloc JSON qui suit (séparé par une ligne vide). Pas de variables → pas de bloc JSON.
 
+
+
 > ❓ **Question** : Contrairement à REST, toutes les requêtes GraphQL retournent **HTTP 200**, même en cas d'erreur. Où se trouvent les erreurs dans la réponse JSON ? Quelle propriété du body faut-il inspecter ?
+Dans le tableau errors[], on a les messages d'erreur. 
 
 > ❓ **Question** : Dans la query `myOrders` avec `items { product { name } }`, dessinez le graphe d'appels de resolvers. Combien de requêtes SQL sont exécutées si vous avez 3 commandes avec 2 items chacune ?
-
+ 1 pour les order, 3 pour les items et 6 pour les produits
 ---
 
 ## Étape 7 — Problème N+1 et DataLoader
@@ -1031,7 +1043,7 @@ OrderItem: {
 Relancez la même query et comparez le nombre de requêtes SQL dans les logs.
 
 > ❓ **Question** : Pourquoi le loader doit-il être instancié à chaque requête GraphQL et non une seule fois au démarrage du serveur ?
-
+POur isoler chacune des requêtes. 
 ---
 
 ## Récapitulatif — Comparaison REST vs GraphQL

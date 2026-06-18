@@ -4,7 +4,10 @@ import type { Context } from "../types/context"
 export const productResolvers = {
   Query: {
     products: (_: unknown, __: unknown, { prisma }: Context) =>
-      prisma.product.findMany({ orderBy: { createdAt: "desc" } }),
+      prisma.product.findMany({ 
+        where: {},
+        orderBy: { createdAt: "desc" }
+      }),
 
     product: (_: unknown, { id }: { id: string }, { prisma }: Context) =>
       prisma.product.findUnique({ where: { id } }),
